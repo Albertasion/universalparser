@@ -1,0 +1,23 @@
+# Composer
+/vendor/
+composer.lock
+
+# Logs
+/logs/*.log
+
+# Exports
+/exports/*.xlsx
+
+# IDE
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Config (если содержит чувствительные данные)
+# config/database.php
+

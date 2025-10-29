@@ -1,0 +1,25 @@
+{
+  "name": "Quotes Scraping Example",
+  "start_url": "http://quotes.toscrape.com/",
+  "pagination": {
+    "mode": "auto",
+    "next_selector": ".next a",
+    "max_pages": 10
+  },
+  "selectors": {
+    "product_list": ".quote",
+    "name": ".text",
+    "category": ".author",
+    "description": ".text",
+    "characteristics": {
+      "selector": ".tags .tag",
+      "key": ".",
+      "value": "."
+    }
+  },
+  "delay": {
+    "min": 1,
+    "max": 2
+  }
+}
+

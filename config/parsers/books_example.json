@@ -1,0 +1,24 @@
+{
+  "name": "Books Store Example",
+  "start_url": "https://books.toscrape.com/catalogue/page-1.html",
+  "pagination": {
+    "mode": "pattern",
+    "pattern": "https://books.toscrape.com/catalogue/page-{page}.html",
+    "start_page": 1,
+    "end_page": 5
+  },
+  "selectors": {
+    "product_list": "article.product_pod",
+    "name": "h3 a@title",
+    "price": ".price_color",
+    "url": "h3 a@href",
+    "image": "img.thumbnail@src",
+    "rating": "p.star-rating@class",
+    "availability": ".availability"
+  },
+  "delay": {
+    "min": 1,
+    "max": 3
+  }
+}
+

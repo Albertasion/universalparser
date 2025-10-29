@@ -1,0 +1,40 @@
+{
+  "name": "Example Site Parser",
+  "start_url": "https://example.com/catalog",
+  "pagination": {
+    "mode": "pattern",
+    "pattern": "https://example.com/catalog?page={page}",
+    "start_page": 1,
+    "end_page": 3,
+    "next_selector": ".pagination .next"
+  },
+  "selectors": {
+    "product_list": ".product-item",
+    "name": ".product-title",
+    "price": ".product-price",
+    "url": "a.product-link@href",
+    "image": "img.product-image@src",
+    "category": ".breadcrumb li:last-child",
+    "sku": ".product-sku",
+    "availability": ".product-stock",
+    "description": ".product-description",
+    "rating": ".product-rating@data-rating",
+    "characteristics": {
+      "selector": ".specs-table tr",
+      "key": "td:first-child",
+      "value": "td:last-child"
+    },
+    "reviews": {
+      "selector": ".review-item",
+      "author": ".review-author",
+      "text": ".review-text",
+      "rating": ".review-rating@data-rating",
+      "date": ".review-date"
+    }
+  },
+  "delay": {
+    "min": 1,
+    "max": 5
+  }
+}
+
