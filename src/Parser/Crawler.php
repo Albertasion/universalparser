@@ -39,7 +39,7 @@ class Crawler
         $product = [];
 
         // Извлечение простых полей
-        $simpleFields = ['name', 'price', 'url', 'image', 'category', 'sku', 'availability', 'description', 'rating'];
+        $simpleFields = ['name', 'price', 'price_old', 'price_sale', 'url', 'image', 'category', 'sku', 'availability', 'description', 'rating'];
 
         foreach ($simpleFields as $field) {
             if (isset($this->selectors[$field])) {
@@ -63,11 +63,20 @@ class Crawler
     private function extractField(DomCrawler $node, string $selector): ?string
     {
         try {
-            // Проверка на атрибут (например, "img@src")
+            // Проверка на специальный модификатор (например, "img@src" или "div@html")
             if (strpos($selector, '@') !== false) {
                 list($cssSelector, $attribute) = explode('@', $selector, 2);
                 $element = $node->filter($cssSelector);
                 if ($element->count() > 0) {
+                    // Специальный случай для получения HTML
+                    if ($attribute === 'html') {
+                        return trim($element->html());
+                    }
+                    // Специальный случай для получения текста
+                    if ($attribute === 'text') {
+                        return trim($element->text());
+                    }
+                    // Обычный атрибут
                     return trim($element->attr($attribute) ?? '');
                 }
             } else {

@@ -48,21 +48,21 @@ function printHeader($text, $colors) {
 }
 
 function printMenu($colors) {
-    echo $colors['blue'] . "Выберите действие:\n" . $colors['reset'];
-    echo "  1. Запустить парсинг\n";
-    echo "  2. Экспортировать в XLSX\n";
-    echo "  3. Показать статистику\n";
-    echo "  4. Просмотреть последние логи\n";
-    echo "  5. Выход\n\n";
-    echo $colors['yellow'] . "Ваш выбор: " . $colors['reset'];
+    echo $colors['blue'] . "Оберіть дію:\n" . $colors['reset'];
+    echo "  1. Запустити парсинг\n";
+    echo "  2. Експортувати в XLSX\n";
+    echo "  3. Показати статистику\n";
+    echo "  4. Переглянути останні логи\n";
+    echo "  5. Вихід\n\n";
+    echo $colors['yellow'] . "Ваш вибір: " . $colors['reset'];
 }
 
 function readInput() {
     return trim(fgets(STDIN));
 }
 
-// Главный цикл
-printHeader("Универсальный парсер сайтов", $colors);
+// Головний цикл
+printHeader("Універсальний парсер сайтів (двомовний)", $colors);
 
 while (true) {
     printMenu($colors);
@@ -103,11 +103,15 @@ while (true) {
             $endTime = microtime(true);
             $duration = round($endTime - $startTime, 2);
 
-            echo "\n" . $colors['green'] . "=== РЕЗУЛЬТАТЫ ===" . $colors['reset'] . "\n";
-            echo "Статус: " . ($result['status'] === 'success' ? $colors['green'] . 'Успешно' : $colors['red'] . 'Ошибка') . $colors['reset'] . "\n";
-            echo "Товаров обработано: {$result['parsed']}\n";
-            echo "Ошибок: {$result['errors']}\n";
-            echo "Время выполнения: {$duration} сек\n\n";
+            echo "\n" . $colors['green'] . "=== РЕЗУЛЬТАТИ ===" . $colors['reset'] . "\n";
+            echo "Статус: " . ($result['status'] === 'success' ? $colors['green'] . 'Успішно' : $colors['red'] . 'Помилка') . $colors['reset'] . "\n";
+            echo "Товарів оброблено: {$result['parsed']}\n";
+            if (isset($result['parsed_ua']) && $result['parsed_ua'] > 0) {
+                echo "  - Українською: {$result['parsed_ua']}\n";
+                echo "  - Російською: {$result['parsed_ru']}\n";
+            }
+            echo "Помилок: {$result['errors']}\n";
+            echo "Час виконання: {$duration} сек\n\n";
             
             break;
 
@@ -147,28 +151,38 @@ while (true) {
             
             $stats = $repository->getStatistics();
             
-            echo "Всего товаров: {$stats['total_products']}\n\n";
+            echo "Всього товарів: {$stats['total_products']}\n\n";
 
             if (!empty($stats['price_stats']['avg_price'])) {
-                echo "Статистика цен:\n";
-                echo "  Средняя цена: " . number_format($stats['price_stats']['avg_price'], 2) . "\n";
-                echo "  Минимальная цена: " . number_format($stats['price_stats']['min_price'], 2) . "\n";
-                echo "  Максимальная цена: " . number_format($stats['price_stats']['max_price'], 2) . "\n\n";
+                echo "Статистика цін:\n";
+                echo "  Середня ціна: " . number_format($stats['price_stats']['avg_price'], 2) . " грн\n";
+                echo "  Мінімальна ціна: " . number_format($stats['price_stats']['min_price'], 2) . " грн\n";
+                echo "  Максимальна ціна: " . number_format($stats['price_stats']['max_price'], 2) . " грн\n\n";
             }
 
-            if (!empty($stats['by_category'])) {
-                echo "Товаров по категориям (топ 10):\n";
-                foreach ($stats['by_category'] as $category) {
+            if (!empty($stats['by_category_ua'])) {
+                echo "Товарів по категоріях (UA, топ 10):\n";
+                foreach ($stats['by_category_ua'] as $category) {
+                    echo "  {$category['category']}: {$category['count']}\n";
+                }
+                echo "\n";
+            }
+
+            if (!empty($stats['by_category_ru'])) {
+                echo "Товаров по категориям (RU, топ 10):\n";
+                foreach ($stats['by_category_ru'] as $category) {
                     echo "  {$category['category']}: {$category['count']}\n";
                 }
                 echo "\n";
             }
 
             if (!empty($stats['recent_products'])) {
-                echo "Последние добавленные товары:\n";
+                echo "Останні додані товари:\n";
                 foreach ($stats['recent_products'] as $product) {
                     $price = $product['price'] ? number_format($product['price'], 2) : 'N/A';
-                    echo "  #{$product['id']} - {$product['name']} ({$price}) - {$product['created_at']}\n";
+                    $nameUA = $product['name_ua'] ?? 'N/A';
+                    $nameRU = $product['name_ru'] ?? 'N/A';
+                    echo "  #{$product['id']} - UA: {$nameUA} | RU: {$nameRU} ({$price} грн) - {$product['created_at']}\n";
                 }
                 echo "\n";
             }

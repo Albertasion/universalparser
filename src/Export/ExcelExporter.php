@@ -29,51 +29,57 @@ class ExcelExporter
 
     public function export(?int $limit = null): string
     {
-        $this->logger->info("=== Начало экспорта в XLSX ===");
+        $this->logger->info("=== Початок експорту в XLSX ===");
 
         try {
-            // Получение данных из БД
             $products = $this->repository->getAll($limit ?? 10000);
             $totalProducts = count($products);
 
             if ($totalProducts === 0) {
-                throw new \RuntimeException("Нет товаров для экспорта");
+                throw new \RuntimeException("Немає товарів для експорту");
             }
 
-            $this->logger->info("Товаров для экспорта: {$totalProducts}");
+            $this->logger->info("Товарів для експорту: {$totalProducts}");
 
-            // Создание Excel файла
             $spreadsheet = new Spreadsheet();
             $sheet = $spreadsheet->getActiveSheet();
-            $sheet->setTitle('Товары');
+            $sheet->setTitle('Товари');
 
-            // Заголовки
+            // Заголовки для двомовних даних
             $headers = [
                 'A1' => 'ID',
-                'B1' => 'Название',
-                'C1' => 'Цена',
-                'D1' => 'URL',
-                'E1' => 'Изображение',
-                'F1' => 'Категория',
-                'G1' => 'Артикул',
-                'H1' => 'Наличие',
-                'I1' => 'Рейтинг',
-                'J1' => 'Описание',
-                'K1' => 'Характеристики',
-                'L1' => 'Дата создания',
-                'M1' => 'Дата обновления',
+                'B1' => 'Назва (UA)',
+                'C1' => 'Название (RU)',
+                'D1' => 'Ціна',
+                'E1' => 'Ціна стара',
+                'F1' => 'Ціна акційна',
+                'G1' => 'URL (UA)',
+                'H1' => 'URL (RU)',
+                'I1' => 'Зображення',
+                'J1' => 'Категорія (UA)',
+                'K1' => 'Категория (RU)',
+                'L1' => 'Артикул',
+                'M1' => 'Наявність (UA)',
+                'N1' => 'Наличие (RU)',
+                'O1' => 'Рейтинг',
+                'P1' => 'Опис (UA)',
+                'Q1' => 'Описание (RU)',
+                'R1' => 'Характеристики (UA)',
+                'S1' => 'Характеристики (RU)',
+                'T1' => 'Дата створення',
+                'U1' => 'Дата оновлення',
             ];
 
             foreach ($headers as $cell => $value) {
                 $sheet->setCellValue($cell, $value);
             }
 
-            // Стилизация заголовков
+            // Стилізація заголовків
             $headerStyle = [
                 'font' => [
                     'bold' => true,
                     'color' => ['rgb' => 'FFFFFF'],
-                    'size' => 12,
+                    'size' => 11,
                 ],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
@@ -90,56 +96,77 @@ class ExcelExporter
                 ],
             ];
 
-            $sheet->getStyle('A1:M1')->applyFromArray($headerStyle);
+            $sheet->getStyle('A1:U1')->applyFromArray($headerStyle);
 
             // Автоширина колонок
-            foreach (range('A', 'M') as $col) {
+            foreach (range('A', 'U') as $col) {
                 $sheet->getColumnDimension($col)->setAutoSize(true);
             }
 
-            // Заполнение данными
+            // Заповнення даними
             $row = 2;
             foreach ($products as $product) {
                 $additionalData = !empty($product['additional_data']) 
                     ? json_decode($product['additional_data'], true) 
                     : [];
 
-                $characteristics = '';
-                if (!empty($additionalData['characteristics'])) {
+                // Характеристики українською
+                $charsUA = '';
+                if (!empty($additionalData['characteristics_ua'])) {
                     $chars = [];
-                    foreach ($additionalData['characteristics'] as $key => $value) {
+                    foreach ($additionalData['characteristics_ua'] as $key => $value) {
                         $chars[] = "{$key}: {$value}";
                     }
-                    $characteristics = implode("\n", $chars);
+                    $charsUA = implode("\n", $chars);
+                }
+
+                // Характеристики російською
+                $charsRU = '';
+                if (!empty($additionalData['characteristics_ru'])) {
+                    $chars = [];
+                    foreach ($additionalData['characteristics_ru'] as $key => $value) {
+                        $chars[] = "{$key}: {$value}";
+                    }
+                    $charsRU = implode("\n", $chars);
                 }
 
                 $sheet->setCellValue('A' . $row, $product['id']);
-                $sheet->setCellValue('B' . $row, $product['name']);
-                $sheet->setCellValue('C' . $row, $product['price']);
-                $sheet->setCellValue('D' . $row, $product['url']);
-                $sheet->setCellValue('E' . $row, $product['image']);
-                $sheet->setCellValue('F' . $row, $product['category']);
-                $sheet->setCellValue('G' . $row, $product['sku']);
-                $sheet->setCellValue('H' . $row, $product['availability']);
-                $sheet->setCellValue('I' . $row, $product['rating']);
-                $sheet->setCellValue('J' . $row, $product['description']);
-                $sheet->setCellValue('K' . $row, $characteristics);
-                $sheet->setCellValue('L' . $row, $product['created_at']);
-                $sheet->setCellValue('M' . $row, $product['updated_at']);
+                $sheet->setCellValue('B' . $row, $product['name_ua']);
+                $sheet->setCellValue('C' . $row, $product['name_ru']);
+                $sheet->setCellValue('D' . $row, $product['price']);
+                $sheet->setCellValue('E' . $row, $product['price_old']);
+                $sheet->setCellValue('F' . $row, $product['price_sale']);
+                $sheet->setCellValue('G' . $row, $product['url_ua']);
+                $sheet->setCellValue('H' . $row, $product['url_ru']);
+                $sheet->setCellValue('I' . $row, $product['image']);
+                $sheet->setCellValue('J' . $row, $product['category_ua']);
+                $sheet->setCellValue('K' . $row, $product['category_ru']);
+                $sheet->setCellValue('L' . $row, $product['sku']);
+                $sheet->setCellValue('M' . $row, $product['availability_ua']);
+                $sheet->setCellValue('N' . $row, $product['availability_ru']);
+                $sheet->setCellValue('O' . $row, $product['rating']);
+                $sheet->setCellValue('P' . $row, $product['description_ua']);
+                $sheet->setCellValue('Q' . $row, $product['description_ru']);
+                $sheet->setCellValue('R' . $row, $charsUA);
+                $sheet->setCellValue('S' . $row, $charsRU);
+                $sheet->setCellValue('T' . $row, $product['created_at']);
+                $sheet->setCellValue('U' . $row, $product['updated_at']);
 
-                // Перенос текста в ячейках
-                $sheet->getStyle('J' . $row)->getAlignment()->setWrapText(true);
-                $sheet->getStyle('K' . $row)->getAlignment()->setWrapText(true);
+                // Перенос тексту в ячейках
+                $sheet->getStyle('P' . $row)->getAlignment()->setWrapText(true);
+                $sheet->getStyle('Q' . $row)->getAlignment()->setWrapText(true);
+                $sheet->getStyle('R' . $row)->getAlignment()->setWrapText(true);
+                $sheet->getStyle('S' . $row)->getAlignment()->setWrapText(true);
 
                 $row++;
 
                 if ($row % 100 === 0) {
-                    $this->logger->info("Обработано: {$row} строк");
+                    $this->logger->info("Оброблено: {$row} рядків");
                 }
             }
 
-            // Границы для всех ячеек с данными
-            $sheet->getStyle('A1:M' . ($row - 1))->applyFromArray([
+            // Границі для всіх ячейок
+            $sheet->getStyle('A1:V' . ($row - 1))->applyFromArray([
                 'borders' => [
                     'allBorders' => [
                         'borderStyle' => Border::BORDER_THIN,
@@ -148,30 +175,21 @@ class ExcelExporter
                 ],
             ]);
 
-            // Сохранение файла
-            $filename = 'products_' . date('Y-m-d_H-i-s') . '.xlsx';
+            // Збереження файлу
+            $filename = 'products_multilang_' . date('Y-m-d_H-i-s') . '.xlsx';
             $filepath = $this->exportDir . '/' . $filename;
 
             $writer = new Xlsx($spreadsheet);
             $writer->save($filepath);
 
-            $this->logger->info("=== Экспорт завершен успешно ===");
-            $this->logger->info("Файл сохранен: {$filepath}");
+            $this->logger->info("=== Експорт завершено успішно ===");
+            $this->logger->info("Файл збережено: {$filepath}");
 
             return $filepath;
 
         } catch (\Exception $e) {
-            $this->logger->error("Ошибка экспорта: " . $e->getMessage());
+            $this->logger->error("Помилка експорту: " . $e->getMessage());
             throw $e;
         }
     }
-
-    public function exportByCategory(string $category): string
-    {
-        $this->logger->info("=== Экспорт товаров категории: {$category} ===");
-        
-        // Можно расширить для фильтрации по категории
-        return $this->export();
-    }
 }
-

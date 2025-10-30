@@ -1,0 +1,87 @@
+{
+  "name": "Storgom.ua - Parser",
+  "multilang": true,
+  "languages": {
+    "ua": {
+      "start_url": "https://storgom.ua/ua/generatory-i-elektrostantsii.html",
+      "url_pattern": "/ua/"
+    },
+    "ru": {
+      "start_url": "https://storgom.ua/generatory-i-elektrostantsii.html",
+      "url_pattern": ""
+    }
+  },
+  "pagination": {
+    "mode": "pattern",
+    "pattern": "https://storgom.ua/ua/generatory-i-elektrostantsii/page-{page}.html",
+    "start_page": 1,
+    "end_page": 255,
+    "next_selector": ".pagination .next"
+  },
+  "parse_detail_page": true,
+  "selectors": {
+    "product_list": ".products-list_item",
+    "name": ".title a",
+    "price": ".price",
+    "price_old": ".old-price",
+    "price_sale": ".new-price",
+    "url": ".title a@href",
+    "availability": ".in_stock_label"
+  },
+  "detail_selectors": {
+    "name": "h1.product-title",
+    "price": ".current-price",
+    "price_old": ".old-price",
+    "price_sale": ".sale-price",
+    "description_parts": [
+      {
+        "selector": ".tab-block",
+        "type": "table"
+      },
+      {
+        "selector": ".product-description",
+        "type": "text"
+      }
+    ],
+    "image": ".product-image img@src",
+    "sku": ".sku span",
+    "rating": ".rating-value",
+    "characteristics": {
+      "selector": ".characteristics-table tr",
+      "key": "td.char-name",
+      "value": "td.char-value"
+    },
+    "reviews": {
+      "selector": ".review-item",
+      "author": ".review-author",
+      "text": ".review-text",
+      "rating": ".review-stars@data-rating",
+      "date": ".review-date"
+    }
+  },
+  "delay": {
+    "min": 2,
+    "max": 5
+  },
+  "custom_fields": {
+    "brand": "Storgom",
+    "country": "Ukraine",
+    "warranty_months": 24,
+    "supplier": "Official dealer",
+    "delivery_available": true
+  },
+  "field_modifiers": {
+    "sku": {
+      "suffix": "STRU"
+    }
+  },
+  "price_settings": {
+    "round": true,
+    "markup": {
+      "enabled": true,
+      "type": "percent",
+      "value": -3
+    }
+  }
+}
+

@@ -56,7 +56,9 @@ class HttpClient
 
         try {
             $response = $this->client->get($url, [
-                'headers' => $this->getRandomHeaders()
+                'headers' => $this->getRandomHeaders(),
+                'decode_content' => true, // Автоматична декомпресія
+                'verify' => false, // Ігнорувати SSL помилки
             ]);
 
             return (string) $response->getBody();
@@ -70,14 +72,11 @@ class HttpClient
         return [
             'User-Agent' => $this->userAgents[array_rand($this->userAgents)],
             'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-            'Accept-Language' => 'ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7',
-            'Accept-Encoding' => 'gzip, deflate, br',
+            'Accept-Language' => 'uk-UA,uk;q=0.9,ru-RU,ru;q=0.8,en-US;q=0.7,en;q=0.6',
+            // Видалено Accept-Encoding - Guzzle автоматично обробить це
             'DNT' => '1',
             'Connection' => 'keep-alive',
             'Upgrade-Insecure-Requests' => '1',
-            'Sec-Fetch-Dest' => 'document',
-            'Sec-Fetch-Mode' => 'navigate',
-            'Sec-Fetch-Site' => 'none',
             'Cache-Control' => 'max-age=0',
         ];
     }
